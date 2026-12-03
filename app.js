@@ -13,6 +13,37 @@ function addToCart(p){const x=cart.find(y=>y.id===p.id);if(x)x.quantity++;else c
 document.getElementById('dbxCartButton')?.addEventListener('click',()=>document.getElementById('dbxCartDialog')?.showModal());
 document.getElementById('dbxCartClose')?.addEventListener('click',()=>document.getElementById('dbxCartDialog')?.close());
 document.getElementById('dbxCartContinue')?.addEventListener('click',()=>document.getElementById('dbxCartDialog')?.close());
+document.getElementById('dbxProductClose')?.addEventListener('click',()=>document.getElementById('dbxProductDialog')?.close());
+function openProductDetails(product) {
+  const dialog = document.getElementById('dbxProductDialog');
+  const panel = document.getElementById('dbxProductDetail');
+  if (!dialog || !panel || !product) return;
+  const category = Array.isArray(product.categories) ? product.categories[0] : product.categories;
+  panel.replaceChildren();
+  if (product.cover_image_url) {
+    const image = document.createElement('img');
+    image.src = product.cover_image_url;
+    image.alt = product.title || 'تصویر محصول';
+    image.loading = 'lazy';
+    panel.append(image);
+  }
+  const tag = document.createElement('span');
+  tag.className = 'tag';
+  tag.textContent = category?.name || 'محصول آموزشی';
+  const title = document.createElement('h2');
+  title.textContent = product.title || 'جزئیات محصول';
+  const description = document.createElement('p');
+  description.textContent = product.description || 'برای این محصول توضیحات بیشتری ثبت نشده است.';
+  const meta = document.createElement('p');
+  meta.className = 'dbx-product-meta';
+  meta.textContent = [product.field_of_study, product.product_type].filter(Boolean).join(' · ');
+  const price = document.createElement('strong');
+  price.className = 'dbx-product-detail-price';
+  price.textContent = Number(product.price) > 0 ? money(product.price) : 'قیمت هنوز تعیین نشده است';
+  panel.append(tag,title,description,meta,price);
+  dialog.showModal();
+}
+
 
 function filterProducts() {
   products = Array.from(document.querySelectorAll('.product-card'));
@@ -120,9 +151,10 @@ async function loadPublicCatalog() {
         const price = Number(p.price) > 0 ? money(p.price) : 'برای اطلاع از قیمت تماس بگیرید';
         const oldPrice = Number(p.compare_at_price) > Number(p.price) ? '<del>' + money(p.compare_at_price) + '</del>' : '';
         return '<article class="product-card" data-category="' + escapeHTML(cat?.slug || '') + '" data-field="all" data-search="' + escapeHTML([p.title,p.description,p.field_of_study,cat?.name].join(' ')) + '">' +
-          image + '<div class="product-info"><span class="tag">' + escapeHTML(cat?.name || 'محصول') + '</span><h3>' + escapeHTML(p.title) + '</h3><p>' + escapeHTML(p.description || p.field_of_study || 'محصول آموزشی و دانشگاهی') + '</p><div class="product-bottom"><b>' + price + oldPrice + '</b><button class="dbx-add-cart" type="button" data-add-cart="' + escapeHTML(p.id) + '">افزودن به سبد</button></div></div></article>';
+          image + '<div class="product-info"><span class="tag">' + escapeHTML(cat?.name || 'محصول') + '</span><h3>' + escapeHTML(p.title) + '</h3><p>' + escapeHTML(p.description || p.field_of_study || 'محصول آموزشی و دانشگاهی') + '</p><div class="product-bottom"><b>' + price + oldPrice + '</b><div class="dbx-product-actions"><button class="dbx-view-product" type="button" data-view-product="' + escapeHTML(p.id) + '">جزئیات</button><button class="dbx-add-cart" type="button" data-add-cart="' + escapeHTML(p.id) + '">افزودن به سبد</button></div></div></div></article>';
       }).join('');
       grid.insertAdjacentHTML('afterbegin', cards);
+      grid.querySelectorAll('[data-view-product]').forEach(b=>b.addEventListener('click',()=>{const p=liveProducts.find(x=>x.id===b.dataset.viewProduct);openProductDetails(p);}));
       grid.querySelectorAll('[data-add-cart]').forEach(b=>b.addEventListener('click',()=>{const p=liveProducts.find(x=>x.id===b.dataset.addCart);if(!p)return;if(Number(p.price)<=0){alert('ابتدا قیمت این محصول را در پنل مدیریت تعیین کنید.');return;}addToCart({id:p.id,title:p.title,price:Number(p.price)});}));
     }
     filterProducts();
