@@ -237,9 +237,15 @@
     <label>تکرار رمز عبور جدید<input name="confirm_password" type="password" required minlength="8"></label>
     <button class="btn btn-dark" type="submit">ثبت رمز جدید</button>
   </form>
+  <button id="dbxOrdersOpen" class="dbx-logout" type="button" hidden>مشاهده سفارش‌های من</button>
   <button id="dbxLogoutButton" class="dbx-logout" type="button" hidden>خروج از حساب</button>
   <p id="dbxAuthMessage" class="dbx-auth-message" role="status" aria-live="polite"></p>
   <small class="dbx-auth-foot">مدیران پس از ورود به پنل مدیریت هدایت می‌شوند.</small>
+</dialog>
+<dialog id="dbxOrdersDialog" class="dbx-orders-dialog" dir="rtl">
+  <div class="dbx-orders-head"><div><small>DANESHBOX ACCOUNT</small><h2>سفارش‌های من</h2></div><button id="dbxOrdersClose" type="button" aria-label="بستن">×</button></div>
+  <p id="dbxOrdersMessage" class="dbx-orders-message" role="status" aria-live="polite">در حال دریافت سفارش‌ها…</p>
+  <div id="dbxOrdersList" class="dbx-orders-list"></div>
 </dialog>
 <script defer src="auth.js"></script>
 </body></html>
