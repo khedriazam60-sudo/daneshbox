@@ -189,11 +189,25 @@
 </main>
 <footer><div class="container footer-inner"><a class="brand" href="#"><span class="brand-mark">د</span><span>DANESH<span>BOX</span></span></a><p>دانش‌باکس؛ دسترسی آسان‌تر به مسیر یادگیری و پژوهش.</p><span>© DANESHBOX</span></div></footer>
 
+
+<dialog id="dbxCheckoutDialog" class="dbx-checkout-dialog" dir="rtl">
+  <div class="dbx-product-dialog-head"><span>SECURE ORDER REQUEST</span><button id="dbxCheckoutClose" type="button" aria-label="بستن">×</button></div>
+  <h2>تکمیل اطلاعات سفارش</h2>
+  <p class="dbx-checkout-intro">برای ثبت سفارش، اطلاعات تماس را تکمیل کنید. مبلغ از قیمت ثبت‌شده محصولات در پایگاه داده محاسبه می‌شود.</p>
+  <form id="dbxCheckoutForm" class="dbx-checkout-form">
+    <label>نام و نام خانوادگی *<input name="customer_name" required minlength="2" maxlength="120" autocomplete="name" placeholder="نام شما"></label>
+    <label>شماره تماس (اختیاری)<input name="customer_phone" type="tel" maxlength="40" autocomplete="tel" placeholder="شماره تماس"></label>
+    <label>توضیحات (اختیاری)<textarea name="customer_note" rows="3" maxlength="1000" placeholder="توضیحات سفارش"></textarea></label>
+    <button class="btn btn-dark" type="submit">ثبت سفارش و دریافت شماره پیگیری</button>
+    <p id="dbxCheckoutMessage" role="status" aria-live="polite"></p>
+  </form>
+  <small>ثبت سفارش به معنی پرداخت نیست. پرداخت آنلاین هنوز فعال نشده است.</small>
+</dialog>
 <dialog id="dbxProductDialog" class="dbx-product-dialog" dir="rtl">
   <div class="dbx-product-dialog-head"><span>PRODUCT DETAILS</span><button id="dbxProductClose" type="button" aria-label="بستن">×</button></div>
   <div id="dbxProductDetail" class="dbx-product-detail"></div>
 </dialog>
-<dialog id="dbxCartDialog" class="dbx-cart-dialog" dir="rtl"><div class="dbx-cart-head"><h2>سبد خرید</h2><button id="dbxCartClose" type="button">×</button></div><div id="dbxCartItems" class="dbx-cart-items"></div><div class="dbx-cart-total"><span>جمع کل</span><strong id="dbxCartTotal">۰ تومان</strong></div><p class="dbx-cart-notice">سبد خرید فعال است؛ ثبت سفارش محصول و پرداخت آنلاین پس از تکمیل اتصال امن پرداخت فعال می‌شود. در حال حاضر هیچ پرداختی انجام نمی‌شود.</p><button id="dbxCartContinue" class="btn btn-dark" type="button">ادامه مشاهده فروشگاه</button></dialog>
+<dialog id="dbxCartDialog" class="dbx-cart-dialog" dir="rtl"><div class="dbx-cart-head"><h2>سبد خرید</h2><button id="dbxCartClose" type="button">×</button></div><div id="dbxCartItems" class="dbx-cart-items"></div><div class="dbx-cart-total"><span>جمع کل</span><strong id="dbxCartTotal">۰ تومان</strong></div><p class="dbx-cart-notice">برای ثبت سفارش وارد حساب کاربری شوید. پرداخت آنلاین هنوز فعال نشده است.</p><button id="dbxCheckoutStart" class="btn btn-gold" type="button">ادامه و ثبت سفارش</button><button id="dbxCartContinue" class="btn btn-dark" type="button">ادامه مشاهده فروشگاه</button></dialog>
 <dialog id="dbxAuthDialog" class="dbx-auth-dialog" dir="rtl">
   <div class="dbx-auth-head">
     <div><small>DANESHBOX ACCOUNT</small><h2 id="dbxAuthTitle">ورود به دانش‌باکس</h2></div>
