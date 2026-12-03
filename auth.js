@@ -74,7 +74,7 @@
     });
 
     $('dbxShowSignup')?.addEventListener('click', () => showMode('signup'));
-    $('dbxShowLogin')?.addEventListener('click', () => showMode('login'));
+    document.querySelectorAll('.dbxShowLogin').forEach(button => button.addEventListener('click', () => showMode('login')));
     $('dbxForgotPassword')?.addEventListener('click', () => showMode('reset'));
 
     $('dbxLoginForm')?.addEventListener('submit', async e => {
