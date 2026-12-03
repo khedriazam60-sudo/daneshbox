@@ -22,7 +22,7 @@
       <a href="#store">فروشگاه</a><a href="#fields">رشته‌ها</a><a href="#visual-world">فضای دانش‌باکس</a><a href="#powerpoint">پاورپوینت</a><a href="#advertise">تبلیغات</a><a href="#custom">سفارش اختصاصی</a>
     </nav>
     <a class="nav-cta" href="#custom">ثبت سفارش <span>↗</span></a>
-    <button class="account-button" id="dbxAccountButton" type="button">ورود / ثبت‌نام</button>
+    <button class="dbx-cart-trigger" id="dbxCartButton" type="button">سبد خرید <span id="dbxCartCount">0</span></button><button class="account-button" id="dbxAccountButton" type="button">ورود / ثبت‌نام</button>
     <button class="menu-toggle" id="menuToggle" aria-label="باز کردن منو">☰</button>
   </div>
 </header>
@@ -188,6 +188,7 @@
 </section>
 </main>
 <footer><div class="container footer-inner"><a class="brand" href="#"><span class="brand-mark">د</span><span>DANESH<span>BOX</span></span></a><p>دانش‌باکس؛ دسترسی آسان‌تر به مسیر یادگیری و پژوهش.</p><span>© DANESHBOX</span></div></footer>
+<dialog id="dbxCartDialog" class="dbx-cart-dialog" dir="rtl"><div class="dbx-cart-head"><h2>سبد خرید</h2><button id="dbxCartClose" type="button">×</button></div><div id="dbxCartItems" class="dbx-cart-items"></div><div class="dbx-cart-total"><span>جمع کل</span><strong id="dbxCartTotal">۰ تومان</strong></div><p class="dbx-cart-notice">سبد خرید فعال است؛ ثبت سفارش محصول و پرداخت آنلاین پس از تکمیل اتصال امن پرداخت فعال می‌شود. در حال حاضر هیچ پرداختی انجام نمی‌شود.</p><button id="dbxCartContinue" class="btn btn-dark" type="button">ادامه مشاهده فروشگاه</button></dialog>
 <dialog id="dbxAuthDialog" class="dbx-auth-dialog" dir="rtl">
   <div class="dbx-auth-head">
     <div><small>DANESHBOX ACCOUNT</small><h2 id="dbxAuthTitle">ورود به دانش‌باکس</h2></div>
