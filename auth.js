@@ -37,12 +37,14 @@
     if (!session?.user) {
       button.textContent = 'ورود / ثبت‌نام';
       button.dataset.loggedIn = 'false';
+      $('dbxOrdersOpen').hidden = true;
       return;
     }
     const isAdmin = session.user.app_metadata?.role === 'admin';
     button.textContent = isAdmin ? 'پنل مدیریت' : 'حساب کاربری';
     button.dataset.loggedIn = 'true';
     button.title = session.user.email || '';
+    $('dbxOrdersOpen').hidden = false;
   }
 
   async function init() {
@@ -142,6 +144,76 @@
       showMode('login');
       message('از حساب خارج شدید.', true);
     });
+
+
+    $('dbxOrdersOpen')?.addEventListener('click', async () => {
+      $('dbxAuthDialog').close();
+      $('dbxOrdersDialog').showModal();
+      await loadMyOrders();
+    });
+
+    $('dbxOrdersClose')?.addEventListener('click', () => $('dbxOrdersDialog').close());
+
+    async function loadMyOrders() {
+      const status = $('dbxOrdersMessage');
+      const list = $('dbxOrdersList');
+      list.replaceChildren();
+      status.textContent = 'در حال دریافت سفارش‌ها…';
+      status.className = 'dbx-orders-message';
+      const { data: { session } } = await db.auth.getSession();
+      if (!session?.user) {
+        status.textContent = 'برای مشاهده سفارش‌ها ابتدا وارد حساب کاربری شوید.';
+        return;
+      }
+      const { data, error } = await db.from('orders')
+        .select('order_number,items,total_amount,payment_status,order_status,created_at')
+        .order('created_at', { ascending: false });
+      if (error) {
+        status.textContent = 'دریافت سفارش‌ها انجام نشد. لطفاً دوباره تلاش کنید.';
+        return;
+      }
+      if (!data?.length) {
+        status.textContent = 'هنوز سفارشی برای این حساب ثبت نشده است.';
+        return;
+      }
+      status.textContent = data.length + ' سفارش ثبت‌شده';
+      const paymentLabels = { pending: 'در انتظار پرداخت', paid: 'پرداخت‌شده', failed: 'پرداخت ناموفق', refunded: 'بازپرداخت‌شده' };
+      const orderLabels = { new: 'جدید', processing: 'در حال بررسی', completed: 'تکمیل‌شده', cancelled: 'لغوشده' };
+      const money = value => new Intl.NumberFormat('fa-IR').format(Number(value) || 0) + ' تومان';
+      const date = value => {
+        const d = new Date(value);
+        return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }).format(d);
+      };
+      for (const order of data) {
+        const card = document.createElement('article');
+        card.className = 'dbx-order-card';
+        const head = document.createElement('div');
+        head.className = 'dbx-order-card-head';
+        const number = document.createElement('strong');
+        number.textContent = 'سفارش ' + (order.order_number || '—');
+        const created = document.createElement('time');
+        created.textContent = date(order.created_at);
+        head.append(number, created);
+        const items = document.createElement('ul');
+        items.className = 'dbx-order-items';
+        const orderItems = Array.isArray(order.items) ? order.items : [];
+        for (const item of orderItems) {
+          const li = document.createElement('li');
+          const qty = Math.max(0, Number(item.quantity) || 0);
+          li.textContent = (item.title || 'محصول') + ' × ' + new Intl.NumberFormat('fa-IR').format(qty);
+          items.append(li);
+        }
+        const foot = document.createElement('div');
+        foot.className = 'dbx-order-card-foot';
+        const total = document.createElement('strong');
+        total.textContent = money(order.total_amount);
+        const states = document.createElement('span');
+        states.textContent = (paymentLabels[order.payment_status] || 'وضعیت پرداخت نامشخص') + ' · ' + (orderLabels[order.order_status] || 'وضعیت سفارش نامشخص');
+        foot.append(total, states);
+        card.append(head, items, foot);
+        list.append(card);
+      }
+    }
 
     $('dbxAuthClose')?.addEventListener('click', () => $('dbxAuthDialog').close());
 
