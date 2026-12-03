@@ -32,6 +32,7 @@
 <div class="twocol"><label>قیمت فروش (تومان)<input name="price" type="number" min="0"></label><label>قیمت قبل از تخفیف (تومان)<input name="compare_at_price" type="number" min="0" placeholder="اختیاری"></label></div>
 <div class="twocol"><label>نوع محصول<select name="product_type"><option value="digital">فایل دیجیتال</option><option value="service">خدمت</option><option value="physical">محصول فیزیکی</option></select></label><label>وضعیت انتشار<select name="status"><option>پیش‌نویس</option><option>فعال</option></select></label></div>
 <label>لینک تصویر جلد<input name="cover_image_url" type="url" placeholder="https://..."></label>
+<label>فایل اصلی محصول (PDF، PPT، PPTX، DOC، DOCX، ZIP؛ حداکثر ۵۰ مگابایت)<input name="product_file" type="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.zip"></label><p id="fileStatus" class="hint">فایل در فضای خصوصی ذخیره می‌شود و لینک عمومی ندارد.</p>
 <label>توضیحات<textarea name="description" rows="3"></textarea></label><div class="actions"><button type="button" data-close>انصراف</button><button class="gold">ذخیره محصول</button></div></form></dialog>
 <dialog id="detailModal"><div class="modalhead"><h2>جزئیات سفارش</h2><button type="button" data-close>×</button></div><div id="detail"></div></dialog>
 <dialog id="adRequestModal"><div class="modalhead"><h2>جزئیات درخواست تبلیغات</h2><button type="button" data-close>×</button></div><div id="adRequestDetail"></div></dialog>
