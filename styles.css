@@ -110,3 +110,16 @@
 .dbx-product-detail-price{font-size:16px;color:#98743b}
 .dbx-product-actions{display:flex;gap:7px;flex-wrap:wrap}
 .dbx-view-product{border:1px solid #d8b46b;background:#fff;color:#8a672f;border-radius:5px;padding:7px 10px;font:600 10px Vazirmatn;cursor:pointer}
+
+/* Checkout order form */
+.dbx-checkout-dialog{width:min(520px,calc(100% - 28px));max-height:88vh;overflow:auto;border:1px solid #e6e9ef;border-radius:14px;padding:24px;box-shadow:0 25px 90px #101a2d35;font-family:Vazirmatn,Tahoma,sans-serif;color:var(--ink)}
+.dbx-checkout-dialog::backdrop{background:#101a2dcc}
+.dbx-checkout-dialog h2{font-size:20px;margin:18px 0 6px}
+.dbx-checkout-intro,.dbx-checkout-dialog>small{font-size:11px;line-height:2;color:#758095}
+.dbx-checkout-form{display:grid;gap:12px;margin:16px 0}
+.dbx-checkout-form label{display:grid;gap:6px;font-size:11px;color:#4d5a70}
+.dbx-checkout-form input,.dbx-checkout-form textarea{width:100%;border:1px solid #e1e5eb;border-radius:7px;padding:11px;font:12px Vazirmatn,Tahoma,sans-serif}
+.dbx-checkout-form .btn{width:100%}
+.dbx-checkout-result{font-size:12px;line-height:2;margin:0}
+.dbx-checkout-result.success{color:#18794e}
+.dbx-checkout-result.error{color:#b42318}
