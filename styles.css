@@ -331,3 +331,18 @@ footer{background:#102e4c}
 @media(max-width:620px){.hero{padding-top:26px}.hero-art.hero-photo{height:265px;border-radius:17px 17px 45px 17px}.hero-photo-caption{right:17px;bottom:18px}.hero-photo-caption strong{font-size:21px}.hero-photo-chip{top:12px;left:12px;font-size:9px}.section{padding-top:52px;padding-bottom:52px}.product-cover.product-photo{height:165px;min-height:165px}.student-grid img{height:165px}}
 
 .academic-source-link{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:9px 13px;border:1px solid rgba(22,112,92,.22);border-radius:9px;color:#146b59;font-weight:700;text-decoration:none;background:rgba(22,112,92,.06)}.academic-source-link:hover{background:rgba(22,112,92,.12);text-decoration:underline}
+
+
+/* Digital-file-first product cards */
+.dbx-file-product-cover,.dbx-file-product-visual{
+  min-height:205px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  padding:22px;box-sizing:border-box;text-align:center;
+  background:radial-gradient(circle at 50% 25%,#e7f2fb 0,#d6e8f6 42%,#c4dced 100%);
+  color:#183e60;border-bottom:1px solid #d5e4ef;
+}
+.dbx-file-product-cover strong,.dbx-file-product-visual strong{font-size:15px;color:#183e60}
+.dbx-file-product-cover small,.dbx-file-product-visual small{font-size:11px;color:#54728d}
+.dbx-file-icon{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:#fff;color:#2678b5;font-size:30px;font-weight:800;box-shadow:0 8px 22px #1d5b8620}
+.dbx-file-product-visual{min-height:145px;border-radius:14px;margin-bottom:16px}
+.dbx-file-availability{padding:10px 13px;border-radius:10px;background:#edf6fc;color:#245f8c;font-size:12px}
+@media(max-width:620px){.dbx-file-product-cover{min-height:165px}}
