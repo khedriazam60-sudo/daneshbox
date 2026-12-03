@@ -54,12 +54,14 @@ document.getElementById('dbxCheckoutForm')?.addEventListener('submit',async even
     });
     const result=await response.json();
     if(!response.ok)throw new Error(result.error||'ثبت سفارش ناموفق بود.');
+    if(!result.payment_url)throw new Error('نشانی پرداخت از زرین‌پال دریافت نشد.');
     cart=[];
     saveCart();
     form.reset();
-    message.textContent='سفارش '+result.order_number+' با موفقیت ثبت شد. مبلغ: '+money(result.total_amount)+'؛ وضعیت پرداخت: در انتظار پرداخت.';
+    message.textContent='در حال انتقال به درگاه امن زرین‌پال برای سفارش '+result.order_number+'...';
     message.className='dbx-checkout-result success';
-    button.textContent='سفارش ثبت شد';
+    button.textContent='در حال انتقال به درگاه...';
+    window.location.assign(result.payment_url);
   }catch(error){
     message.textContent=error.message||'خطا در ثبت سفارش.';
     message.className='dbx-checkout-result error';
