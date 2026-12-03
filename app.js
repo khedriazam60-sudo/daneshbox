@@ -222,3 +222,24 @@ async function loadPublicCatalog() {
 loadPublicCatalog();
 
 window.filterProducts = filterProducts;
+
+
+(() => {
+  const url = new URL(window.location.href);
+  const payment = url.searchParams.get("payment");
+  if (!payment) return;
+  const order = url.searchParams.get("order");
+  const messages = {
+    success: "پرداخت با موفقیت تأیید شد." + (order ? " شماره سفارش: " + order : ""),
+    cancelled: "پرداخت لغو شد؛ سفارش در وضعیت پرداخت ناموفق قرار گرفت.",
+    failed: "زرین‌پال پرداخت را تأیید نکرد. در صورت کسر وجه، با پشتیبانی تماس بگیرید.",
+    verification_error: "تأیید پرداخت موقتاً با خطا روبه‌رو شد. از پرداخت مجدد خودداری کنید و با پشتیبانی تماس بگیرید.",
+    configuration_error: "تنظیمات درگاه کامل نیست.",
+    not_found: "سفارش مرتبط با این تراکنش پیدا نشد.",
+    invalid: "اطلاعات بازگشت از درگاه معتبر نیست."
+  };
+  window.setTimeout(() => window.alert(messages[payment] || "وضعیت پرداخت مشخص نیست."), 250);
+  url.searchParams.delete("payment");
+  url.searchParams.delete("order");
+  window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+})();
