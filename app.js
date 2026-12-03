@@ -101,6 +101,7 @@ async function loadPublicCatalog() {
     const grid = document.getElementById('productGrid');
     const liveProducts = productResult.data || [];
     if (liveProducts.length) {
+      grid.innerHTML = '';
       const cards = liveProducts.map(p => {
         const cat = Array.isArray(p.categories) ? p.categories[0] : p.categories;
         const image = p.cover_image_url
