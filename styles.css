@@ -70,3 +70,26 @@
 .advertiser-form .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ad-honeypot{position:absolute!important;right:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 @media(max-width:700px){.advertiser-form-wrap{grid-template-columns:1fr;padding:15px}.advertiser-form .form-row{grid-template-columns:1fr;gap:11px}.advertiser-form-intro{padding:18px}}
+
+
+/* DANESHBOX user login, admin entry and password recovery */
+.account-button{border:1px solid #d8b46b;background:#d8b46b;color:#172238;padding:10px 15px;border-radius:6px;font:700 11px Vazirmatn,Tahoma,sans-serif;cursor:pointer;white-space:nowrap}
+.dbx-auth-dialog{border:0;border-radius:14px;padding:25px;width:min(440px,calc(100% - 24px));color:#172238;box-shadow:0 24px 80px #0005;font-family:Vazirmatn,Tahoma,sans-serif}
+.dbx-auth-dialog::backdrop{background:#101a2dcc}
+.dbx-auth-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.dbx-auth-head small{font-size:9px;letter-spacing:1.5px;color:#a27c38}
+.dbx-auth-head h2{font-size:20px;margin:6px 0}
+#dbxAuthClose{border:0;border-radius:50%;width:32px;height:32px;background:#f0f2f5;font-size:22px;cursor:pointer}
+.dbx-auth-form{display:grid;gap:12px}
+.dbx-auth-form[hidden]{display:none}
+.dbx-auth-form label{display:grid;gap:6px;font-size:11px;color:#4d5a70}
+.dbx-auth-form input{width:100%;border:1px solid #e1e5eb;border-radius:6px;padding:12px;font:12px Vazirmatn,Tahoma,sans-serif}
+.dbx-auth-form .btn{width:100%;margin-top:4px}
+.dbx-auth-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dbx-auth-links button{border:0;background:none;color:#98743b;font:11px Vazirmatn,Tahoma,sans-serif;cursor:pointer;padding:5px 0}
+.dbx-auth-message{min-height:24px;font-size:11px;line-height:1.9;color:#b42318;margin:12px 0 0}
+.dbx-auth-message.success{color:#18794e}
+.dbx-auth-foot{display:block;color:#8992a1;font-size:9px;margin-top:8px}
+.dbx-logout{border:1px solid #e5e9ef;background:#fff;border-radius:6px;padding:9px 14px;font:11px Vazirmatn,Tahoma,sans-serif;cursor:pointer}
+@media(max-width:620px){.account-button{margin-right:auto;margin-left:10px;padding:8px 10px;font-size:10px}.dbx-auth-dialog{padding:19px}}
+
