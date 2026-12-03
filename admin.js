@@ -56,7 +56,7 @@
   }
 
   const slugify = (s) => String(s||'item').trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')+'-'+Math.random().toString(36).slice(2,7);
-  const productFromDb = p => ({id:p.id,name:p.title,category_id:p.category_id,category:cats.find(c=>c.id===p.category_id)?.name||'بدون دسته',field:p.field_of_study||'',price:p.price??'',status:p.is_published?'فعال':'پیش‌نویس',description:p.description||'',product_type:p.product_type||'digital',cover_image_url:p.cover_image_url||'',compare_at_price:p.compare_at_price??'',file_path:p.file_path||''});
+  const productFromDb = p => ({id:p.id,name:p.title,slug:p.slug,category_id:p.category_id,category:cats.find(c=>c.id===p.category_id)?.name||'بدون دسته',field:p.field_of_study||'',price:p.price??'',status:p.is_published?'فعال':'پیش‌نویس',description:p.description||'',product_type:p.product_type||'digital',cover_image_url:p.cover_image_url||'',compare_at_price:p.compare_at_price??'',file_path:p.file_path||''});
   const orderFromDb = o => ({id:o.id,name:o.customer_name,contact:o.customer_phone||o.customer_email||'',service:(Array.isArray(o.items)?o.items:[]).map(x=>x.title||x.name||'').join('، ')||'سفارش ثبت‌شده',createdAt:o.created_at,status:({new:'جدید',processing:'در حال بررسی',completed:'تکمیل‌شده',cancelled:'لغوشده'})[o.order_status]||'جدید',payment_status:o.payment_status,total_amount:o.total_amount,customer_note:o.customer_note,items:o.items});
 
   async function loadAll(){
@@ -129,7 +129,7 @@
     $('catList').onclick=async e=>{const b=e.target.closest('[data-catdel]');if(!b)return;if(!confirm('دسته‌بندی حذف شود؟'))return;const {error}=await db.from('categories').delete().eq('id',b.dataset.catdel);if(error)toast(error.message);else{await loadAll();toast('دسته‌بندی حذف شد.')}};
     $('oTable').onchange=async e=>{const s=e.target.closest('[data-status]');if(!s)return;const status=({'جدید':'new','در حال بررسی':'processing','تکمیل‌شده':'completed','لغوشده':'cancelled'})[s.value];const {error}=await db.from('orders').update({order_status:status}).eq('id',s.dataset.status);if(error)toast(error.message);else{await loadAll();toast('وضعیت سفارش به‌روزرسانی شد.')}};
     $('oTable').onclick=e=>{const b=e.target.closest('[data-detail]');if(!b)return;const o=orders.find(x=>x.id===b.dataset.detail);$('detail').innerHTML=Object.entries(o||{}).filter(([k])=>k!=='id').map(([k,v])=>`<p><b>${esc(k)}:</b> ${esc(typeof v==='object'?JSON.stringify(v):v)}</p>`).join('');$('detailModal').showModal()};
-    $('clear').onclick=()=>toast('برای حفظ سوابق، حذف گروهی سفارش‌ها از این پنل غیرفعال است.');
+    const clearButton=$('clear');if(clearButton)clearButton.onclick=()=>toast('برای حفظ سوابق، حذف گروهی سفارش‌ها از این پنل غیرفعال است.');
     ['pSearch','pCat','oSearch','oStatus'].forEach(id=>$(id).addEventListener('input',render));
   }
 
