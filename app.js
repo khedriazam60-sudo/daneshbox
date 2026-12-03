@@ -13,6 +13,61 @@ function addToCart(p){const x=cart.find(y=>y.id===p.id);if(x)x.quantity++;else c
 document.getElementById('dbxCartButton')?.addEventListener('click',()=>document.getElementById('dbxCartDialog')?.showModal());
 document.getElementById('dbxCartClose')?.addEventListener('click',()=>document.getElementById('dbxCartDialog')?.close());
 document.getElementById('dbxCartContinue')?.addEventListener('click',()=>document.getElementById('dbxCartDialog')?.close());
+document.getElementById('dbxCheckoutClose')?.addEventListener('click',()=>document.getElementById('dbxCheckoutDialog')?.close());
+document.getElementById('dbxCheckoutStart')?.addEventListener('click',async()=>{
+  if(!cart.length){alert('سبد خرید خالی است.');return;}
+  if(!window.supabase?.createClient){alert('اتصال فروشگاه در دسترس نیست؛ صفحه را تازه‌سازی کنید.');return;}
+  const client=window.supabase.createClient(DB_URL,DB_KEY);
+  const {data:{session}}=await client.auth.getSession();
+  if(!session?.access_token){
+    document.getElementById('dbxCartDialog')?.close();
+    document.getElementById('dbxAccountButton')?.click();
+    return;
+  }
+  document.getElementById('dbxCartDialog')?.close();
+  document.getElementById('dbxCheckoutMessage').textContent='';
+  document.getElementById('dbxCheckoutDialog')?.showModal();
+});
+document.getElementById('dbxCheckoutForm')?.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  if(!form.reportValidity()||!cart.length)return;
+  const button=form.querySelector('button[type="submit"]');
+  const message=document.getElementById('dbxCheckoutMessage');
+  const values=Object.fromEntries(new FormData(form).entries());
+  button.disabled=true;
+  button.textContent='در حال ثبت سفارش...';
+  message.textContent='';
+  try{
+    const client=window.supabase.createClient(DB_URL,DB_KEY);
+    const {data:{session}}=await client.auth.getSession();
+    if(!session?.access_token)throw new Error('نشست شما منقضی شده است؛ دوباره وارد حساب شوید.');
+    const response=await fetch('https://xurcbsfxtzlzqgwwglkc.supabase.co/functions/v1/create-product-order',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':DB_KEY,'Authorization':'Bearer '+session.access_token},
+      body:JSON.stringify({
+        customer_name:values.customer_name,
+        customer_phone:values.customer_phone,
+        customer_note:values.customer_note,
+        items:cart.map(item=>({id:item.id,quantity:item.quantity}))
+      })
+    });
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||'ثبت سفارش ناموفق بود.');
+    cart=[];
+    saveCart();
+    form.reset();
+    message.textContent='سفارش '+result.order_number+' با موفقیت ثبت شد. مبلغ: '+money(result.total_amount)+'؛ وضعیت پرداخت: در انتظار پرداخت.';
+    message.className='dbx-checkout-result success';
+    button.textContent='سفارش ثبت شد';
+  }catch(error){
+    message.textContent=error.message||'خطا در ثبت سفارش.';
+    message.className='dbx-checkout-result error';
+    button.disabled=false;
+    button.textContent='ثبت سفارش و دریافت شماره پیگیری';
+  }
+});
+
 document.getElementById('dbxProductClose')?.addEventListener('click',()=>document.getElementById('dbxProductDialog')?.close());
 function openProductDetails(product) {
   const dialog = document.getElementById('dbxProductDialog');
