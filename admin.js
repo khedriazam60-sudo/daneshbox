@@ -127,9 +127,9 @@
         }
         const file=f.elements.product_file.files?.[0];
         if(file){
-          const allowed=['application/pdf','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/zip','application/x-zip-compressed'];
+          const allowed=['application/pdf','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/zip','application/x-zip-compressed','application/epub+zip','text/plain'];
           const ext=file.name.split('.').pop().toLowerCase();
-          if(!['pdf','ppt','pptx','doc','docx','zip'].includes(ext))throw new Error('فرمت فایل مجاز نیست.');
+          if(!['pdf','ppt','pptx','doc','docx','zip','epub','txt'].includes(ext))throw new Error('فرمت فایل مجاز نیست.');
           if(file.size>50*1024*1024)throw new Error('حداکثر حجم فایل ۵۰ مگابایت است.');
           const safeName=file.name.replace(/[^\p{L}\p{N}._-]+/gu,'-').slice(-100);
           const path=(id||crypto.randomUUID())+'/'+Date.now()+'-'+safeName;
