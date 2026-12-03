@@ -144,3 +144,18 @@
 .dbx-order-card-foot strong{font-size:12px;color:#98743b}
 .dbx-order-card-foot span{font-size:10px;color:#758095;text-align:left}
 @media(max-width:520px){.dbx-orders-dialog{padding:17px}.dbx-order-card-head,.dbx-order-card-foot{align-items:flex-start;flex-direction:column}.dbx-order-card-foot span{text-align:right}}
+
+
+/* Editorial promotional banners */
+.ad-banner-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.ad-mini{min-height:155px;border-radius:10px;padding:20px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;color:#fff;position:relative;overflow:hidden;background-size:cover;background-position:center;isolation:isolate;box-shadow:0 12px 28px #17243b18}
+.ad-mini:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0d182322 0%,#0d1823e8 100%);z-index:-1;transition:opacity .25s}
+.ad-mini:hover:before{opacity:.82}
+.ad-mini span{font-size:8px;letter-spacing:1.8px;color:#f0d79d}
+.ad-mini strong{font-size:18px;margin:6px 0 2px}
+.ad-mini small{font-size:10px;color:#e3e8f0}
+.ad-mini-course{background-image:url("https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?auto=format&fit=crop&w=900&q=85")}
+.ad-mini-course{background-image:url("https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=85")}
+.ad-mini-publish{background-image:url("https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=85")}
+.ad-mini-brand{background-image:url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=85")}
+@media(max-width:700px){.ad-banner-strip{grid-template-columns:1fr}.ad-mini{min-height:130px}}
