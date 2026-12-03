@@ -123,3 +123,24 @@
 .dbx-checkout-result{font-size:12px;line-height:2;margin:0}
 .dbx-checkout-result.success{color:#18794e}
 .dbx-checkout-result.error{color:#b42318}
+
+
+/* DANESHBOX customer order history */
+.dbx-orders-dialog{width:min(650px,calc(100% - 28px));max-height:88vh;overflow:auto;border:1px solid #e6e9ef;border-radius:14px;padding:23px;box-shadow:0 25px 90px #101a2d35;font-family:Vazirmatn,Tahoma,sans-serif;color:#172238}
+.dbx-orders-dialog::backdrop{background:#101a2dcc}
+.dbx-orders-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.dbx-orders-head small{font-size:9px;letter-spacing:1.5px;color:#a27c38}
+.dbx-orders-head h2{font-size:20px;margin:6px 0}
+.dbx-orders-head button{border:0;border-radius:50%;width:32px;height:32px;background:#f0f2f5;font-size:22px;cursor:pointer}
+.dbx-orders-message{font-size:11px;line-height:2;color:#758095;margin:8px 0 14px}
+.dbx-orders-list{display:grid;gap:12px}
+.dbx-order-card{border:1px solid #e6e9ef;border-radius:9px;padding:14px;background:#fff}
+.dbx-order-card-head,.dbx-order-card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dbx-order-card-head strong{font-size:12px;color:#26344b}
+.dbx-order-card-head time{font-size:10px;color:#8992a1}
+.dbx-order-items{margin:12px 0;padding:10px 20px 10px 0;background:#f8f9fb;border-radius:6px}
+.dbx-order-items li{font-size:11px;line-height:2;color:#596579}
+.dbx-order-card-foot{border-top:1px solid #eef0f3;padding-top:10px}
+.dbx-order-card-foot strong{font-size:12px;color:#98743b}
+.dbx-order-card-foot span{font-size:10px;color:#758095;text-align:left}
+@media(max-width:520px){.dbx-orders-dialog{padding:17px}.dbx-order-card-head,.dbx-order-card-foot{align-items:flex-start;flex-direction:column}.dbx-order-card-foot span{text-align:right}}
