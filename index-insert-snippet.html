@@ -1,0 +1,38 @@
+<!-- Add inside the header .nav, near the existing nav-cta -->
+<button class="account-button" id="dbxAccountButton" type="button">ورود / ثبت‌نام</button>
+
+<!-- Add immediately before </body> -->
+<dialog id="dbxAuthDialog" class="dbx-auth-dialog" dir="rtl">
+  <div class="dbx-auth-head">
+    <div><small>DANESHBOX ACCOUNT</small><h2 id="dbxAuthTitle">ورود به دانش‌باکس</h2></div>
+    <button id="dbxAuthClose" type="button" aria-label="بستن">×</button>
+  </div>
+  <form id="dbxLoginForm" class="dbx-auth-form">
+    <label>ایمیل<input name="email" type="email" autocomplete="username" required placeholder="ایمیل شما"></label>
+    <label>رمز عبور<input name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="رمز عبور"></label>
+    <button class="btn btn-dark" type="submit">ورود</button>
+    <div class="dbx-auth-links"><button type="button" id="dbxForgotPassword">رمز عبور را فراموش کرده‌ام</button><button type="button" id="dbxShowSignup">ایجاد حساب جدید</button></div>
+  </form>
+  <form id="dbxSignupForm" class="dbx-auth-form" hidden>
+    <label>ایمیل<input name="email" type="email" required placeholder="ایمیل شما"></label>
+    <label>رمز عبور<input name="password" type="password" required minlength="8" placeholder="حداقل ۸ نویسه"></label>
+    <label>تکرار رمز عبور<input name="confirm_password" type="password" required minlength="8" placeholder="تکرار رمز عبور"></label>
+    <button class="btn btn-dark" type="submit">ثبت‌نام</button>
+    <div class="dbx-auth-links"><button type="button" id="dbxShowLogin">بازگشت به ورود</button></div>
+  </form>
+  <form id="dbxResetForm" class="dbx-auth-form" hidden>
+    <p>ایمیل حساب خود را وارد کنید تا لینک بازیابی رمز عبور برایتان ارسال شود.</p>
+    <label>ایمیل<input name="email" type="email" required placeholder="ایمیل ثبت‌شده"></label>
+    <button class="btn btn-dark" type="submit">ارسال لینک بازیابی</button>
+    <div class="dbx-auth-links"><button type="button" id="dbxShowLogin">بازگشت به ورود</button></div>
+  </form>
+  <form id="dbxNewPasswordForm" class="dbx-auth-form" hidden>
+    <label>رمز عبور جدید<input name="password" type="password" required minlength="8"></label>
+    <label>تکرار رمز عبور جدید<input name="confirm_password" type="password" required minlength="8"></label>
+    <button class="btn btn-dark" type="submit">ثبت رمز جدید</button>
+  </form>
+  <button id="dbxLogoutButton" class="dbx-logout" type="button" hidden>خروج از حساب</button>
+  <p id="dbxAuthMessage" class="dbx-auth-message" role="status" aria-live="polite"></p>
+  <small class="dbx-auth-foot">مدیران پس از ورود به پنل مدیریت هدایت می‌شوند.</small>
+</dialog>
+<script defer src="auth.js"></script>
