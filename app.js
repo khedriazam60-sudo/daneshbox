@@ -257,10 +257,10 @@ window.filterProducts = filterProducts;
   const q=(document.getElementById('academicSearch')?.value||'').trim().toLocaleLowerCase('fa');
   const type=document.getElementById('academicTypeFilter')?.value||'all';
   const filtered=works.filter(w=>(type==='all'||w.submission_type===type)&&[w.title,w.field_of_study,w.keywords,w.abstract].join(' ').toLocaleLowerCase('fa').includes(q));
-  list.innerHTML=filtered.length?filtered.map(w=>'<article class="academic-work-card"><div class="academic-work-meta"><span>'+escapeHTML(labels[w.submission_type]||'اثر علمی')+'</span><small>'+escapeHTML(w.field_of_study||'')+'</small></div><h3>'+escapeHTML(w.title)+'</h3><p>'+escapeHTML(w.abstract)+'</p><div class="academic-work-foot"><span>نویسنده: '+escapeHTML(w.author_name)+'</span>'+(w.degree_level?'<span>'+escapeHTML(w.degree_level)+'</span>':'')+'</div>'+(w.keywords?'<div class="academic-keywords">'+escapeHTML(w.keywords)+'</div>':'')+'</article>').join(''):'<div class="academic-empty">اثری با این عبارت پیدا نشد.</div>';
+  list.innerHTML=filtered.length?filtered.map(w=>'<article class="academic-work-card"><div class="academic-work-meta"><span>'+escapeHTML(labels[w.submission_type]||'اثر علمی')+'</span><small>'+escapeHTML(w.field_of_study||'')+'</small></div><h3>'+escapeHTML(w.title)+'</h3><p>'+escapeHTML(w.abstract)+'</p><div class="academic-work-foot"><span>نویسنده: '+escapeHTML(w.author_name)+'</span>'+(w.degree_level?'<span>'+escapeHTML(w.degree_level)+'</span>':'')+'</div>'+(w.keywords?'<div class="academic-keywords">'+escapeHTML(w.keywords)+'</div>':'')+(w.source_url?'<a class="academic-source-link" href="'+escapeHTML(w.source_url)+'" target="_blank" rel="noopener noreferrer">مشاهده منبع و متن اصلی ↗</a>':'')+'</article>').join(''):'<div class="academic-empty">اثری با این عبارت پیدا نشد.</div>';
  };
  try{
-  const {data,error}=await client.from('academic_submissions').select('id,submission_type,title,author_name,field_of_study,degree_level,abstract,keywords,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(100);
+  const {data,error}=await client.from('academic_submissions').select('id,submission_type,title,author_name,field_of_study,degree_level,abstract,keywords,source_url,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(100);
   if(error)throw error;
   works=data||[];
   render();
