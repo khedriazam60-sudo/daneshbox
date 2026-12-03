@@ -60,12 +60,13 @@
   const orderFromDb = o => ({id:o.id,order_number:o.order_number,name:o.customer_name,email:o.customer_email,phone:o.customer_phone||'',contact:o.customer_phone||o.customer_email||'',service:(Array.isArray(o.items)?o.items:[]).map(x=>x.title||x.name||'').join('، ')||'سفارش ثبت‌شده',createdAt:o.created_at,status:({new:'جدید',processing:'در حال بررسی',completed:'تکمیل‌شده',cancelled:'لغوشده'})[o.order_status]||'جدید',order_status:o.order_status,payment_status:o.payment_status,total_amount:o.total_amount,customer_note:o.customer_note,items:Array.isArray(o.items)?o.items:[]});
 
   async function loadAll(){
-    const [cr,pr,or]=await Promise.all([
+    const [cr,pr,or,ar]=await Promise.all([
       db.from('categories').select('*').order('sort_order'),
       db.from('products').select('*').order('created_at',{ascending:false}),
-      db.from('orders').select('*').order('created_at',{ascending:false})
+      db.from('orders').select('*').order('created_at',{ascending:false}),
+      db.from('academic_submissions').select('*').order('created_at',{ascending:false})
     ]);
-    const err=[cr.error,pr.error,or.error].find(Boolean);
+    const err=[cr.error,pr.error,or.error,ar.error].find(Boolean);
     if(err){alert('خطا در دریافت اطلاعات از دیتابیس: '+err.message);return;}
     cats=cr.data||[];products=(pr.data||[]).map(productFromDb);orders=(or.data||[]).map(orderFromDb);academicSubmissions=ar.data||[];
     render();
