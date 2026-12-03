@@ -1,7 +1,7 @@
 (() => {
   const SUPABASE_URL = 'https://xurcbsfxtzlzqgwwglkc.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_zNm0NqloNGzdojnqcJJT6A_EkJ7wW2D';
-  const REDIRECT_URL = 'https://khedriazam60-sudo.github.io/daneshbox/';
+  const REDIRECT_URL = 'https://daneshbox.gerdoo.app/';
   const $ = id => document.getElementById(id);
   let db, recoveryMode = false;
 
