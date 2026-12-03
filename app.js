@@ -77,7 +77,13 @@ function openProductDetails(product) {
   if (!dialog || !panel || !product) return;
   const category = Array.isArray(product.categories) ? product.categories[0] : product.categories;
   panel.replaceChildren();
-  if (product.cover_image_url) {
+  if (product.file_path) {
+    const fileCard = document.createElement('div');
+    fileCard.className = 'dbx-file-product-visual';
+    const ext = (product.file_path.split('.').pop() || 'FILE').toUpperCase();
+    fileCard.innerHTML = '<span class="dbx-file-icon">↓</span><strong>فایل دیجیتال پیوست‌شده</strong><small>' + escapeHTML(ext) + ' · فایل آماده فروش</small>';
+    panel.append(fileCard);
+  } else if (product.cover_image_url) {
     const image = document.createElement('img');
     image.src = product.cover_image_url;
     image.alt = product.title || 'تصویر محصول';
@@ -94,6 +100,12 @@ function openProductDetails(product) {
   const meta = document.createElement('p');
   meta.className = 'dbx-product-meta';
   meta.textContent = [product.field_of_study, product.product_type].filter(Boolean).join(' · ');
+  if (product.file_path || product.external_file_url) {
+    const fileNote = document.createElement('p');
+    fileNote.className = 'dbx-file-availability';
+    fileNote.textContent = 'این محصول شامل فایل دیجیتال است.';
+    panel.append(fileNote);
+  }
   const price = document.createElement('strong');
   price.className = 'dbx-product-detail-price';
   price.textContent = Number(product.price) > 0 ? money(product.price) : 'قیمت هنوز تعیین نشده است';
@@ -188,7 +200,7 @@ async function loadPublicCatalog() {
     const client = window.supabase.createClient(DB_URL, DB_KEY);
     const [categoryResult, productResult] = await Promise.all([
       client.from('categories').select('id,name,slug,sort_order').eq('is_active', true).order('sort_order'),
-      client.from('products').select('id,title,description,field_of_study,price,compare_at_price,cover_image_url,product_type,categories(name,slug)').eq('is_published', true).order('created_at', {ascending:false})
+      client.from('products').select('id,title,description,field_of_study,price,compare_at_price,cover_image_url,product_type,file_path,file_storage,categories(name,slug)').eq('is_published', true).order('created_at', {ascending:false})
     ]);
     if (categoryResult.error) throw categoryResult.error;
     if (productResult.error) throw productResult.error;
@@ -202,9 +214,12 @@ async function loadPublicCatalog() {
       grid.innerHTML = '';
       const cards = liveProducts.map(p => {
         const cat = Array.isArray(p.categories) ? p.categories[0] : p.categories;
-        const image = p.cover_image_url
-          ? '<img src="' + escapeHTML(p.cover_image_url) + '" alt="' + escapeHTML(p.title) + '" loading="lazy">'
-          : '<div class="product-cover cover-gold"><span>DANESHBOX</span><strong>' + escapeHTML((p.title || 'PRODUCT').slice(0,42)) + '</strong><small>محصول دیجیتال</small></div>';
+        const ext = p.file_path ? (p.file_path.split('.').pop() || 'FILE').toUpperCase() : '';
+        const image = p.file_path
+          ? '<div class="dbx-file-product-cover"><span class="dbx-file-icon">↓</span><strong>فایل قابل خرید</strong><small>' + escapeHTML(ext) + ' · فایل دیجیتال</small></div>'
+          : p.cover_image_url
+            ? '<img src="' + escapeHTML(p.cover_image_url) + '" alt="' + escapeHTML(p.title) + '" loading="lazy">'
+            : '<div class="product-cover cover-gold"><span>DANESHBOX</span><strong>' + escapeHTML((p.title || 'PRODUCT').slice(0,42)) + '</strong><small>محصول دیجیتال</small></div>';
         const price = Number(p.price) > 0 ? money(p.price) : 'برای اطلاع از قیمت تماس بگیرید';
         const oldPrice = Number(p.compare_at_price) > Number(p.price) ? '<del>' + money(p.compare_at_price) + '</del>' : '';
         return '<article class="product-card" data-category="' + escapeHTML(cat?.slug || '') + '" data-field="all" data-search="' + escapeHTML([p.title,p.description,p.field_of_study,cat?.name].join(' ')) + '">' +
