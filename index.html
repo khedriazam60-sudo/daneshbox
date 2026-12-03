@@ -19,7 +19,7 @@
   <div class="container nav">
     <a class="brand" href="#" aria-label="دانش‌باکس صفحه اصلی"><span class="brand-mark">د</span><span>DANESH<span>BOX</span></span></a>
     <nav aria-label="منوی اصلی">
-      <a href="#store">فروشگاه</a><a href="#fields">رشته‌ها</a><a href="#visual-world">فضای دانش‌باکس</a><a href="#powerpoint">پاورپوینت</a><a href="#advertise">تبلیغات</a><a href="#custom">سفارش اختصاصی</a>
+      <a href="#store">فروشگاه</a><a href="#academic-library">بانک پایان‌نامه و مقالات</a><a href="#fields">رشته‌ها</a><a href="#visual-world">فضای دانش‌باکس</a><a href="#powerpoint">پاورپوینت</a><a href="#advertise">تبلیغات</a><a href="#custom">سفارش اختصاصی</a>
     </nav>
     <a class="nav-cta" href="#custom">ثبت سفارش <span>↗</span></a>
     <button class="dbx-cart-trigger" id="dbxCartButton" type="button">سبد خرید <span id="dbxCartCount">0</span></button><button class="account-button" id="dbxAccountButton" type="button">ورود / ثبت‌نام</button>
@@ -106,7 +106,35 @@
 </section>
 
 
-<section class="section advertising-section" id="advertise">
+
+<section class="academic-library-section" id="academic-library">
+ <div class="container">
+  <div class="section-head"><div><div class="eyebrow dark">ACADEMIC KNOWLEDGE HUB</div><h2>بانک <em>عناوین پایان‌نامه، مقاله و پروژه</em></h2><p>عنوان‌ها و چکیده‌های علمی را جست‌وجو کن یا اثر پژوهشی خودت را برای بررسی ثبت کن.</p></div></div>
+  <div class="academic-library-layout">
+   <div class="academic-list-panel">
+    <div class="academic-search"><input id="academicSearch" type="search" placeholder="جست‌وجو در عنوان، رشته یا کلیدواژه..." aria-label="جست‌وجوی آثار علمی"><select id="academicTypeFilter" aria-label="نوع اثر"><option value="all">همه آثار</option><option value="thesis">پایان‌نامه</option><option value="article">مقاله</option><option value="project">پروژه</option></select></div>
+    <div id="academicWorksList" class="academic-works-list"><div class="academic-empty">هنوز عنوان تأییدشده‌ای منتشر نشده است. می‌توانی اولین اثر را ثبت کنی.</div></div>
+   </div>
+   <div class="academic-submit-panel">
+    <div class="academic-panel-heading"><span>＋</span><div><h3>ثبت اثر علمی جدید</h3><p>پروژه، مقاله یا پایان‌نامه‌ات را در این باکس وارد کن.</p></div></div>
+    <form id="academicSubmissionForm" class="academic-submission-form">
+     <label>نوع اثر *<select name="submission_type" required><option value="thesis">پایان‌نامه</option><option value="article">مقاله</option><option value="project">پروژه</option></select></label>
+     <label>عنوان اثر *<input name="title" required minlength="5" maxlength="240" placeholder="عنوان کامل پایان‌نامه، مقاله یا پروژه"></label>
+     <div class="academic-form-row"><label>نام نویسنده / پژوهشگر *<input name="author_name" required maxlength="120" placeholder="نام و نام خانوادگی"></label><label>رشته یا حوزه علمی *<input name="field_of_study" required maxlength="120" placeholder="مثلاً روان‌شناسی"></label></div>
+     <label>مقطع تحصیلی<select name="degree_level"><option value="">انتخاب مقطع (اختیاری)</option><option>کارشناسی</option><option>کارشناسی ارشد</option><option>دکتری</option><option>سایر</option></select></label>
+     <label>چکیده / معرفی اثر *<textarea name="abstract" rows="5" required minlength="20" maxlength="6000" placeholder="موضوع، هدف، روش و مهم‌ترین یافته‌ها یا توضیح پروژه را بنویس..."></textarea></label>
+     <label>کلیدواژه‌ها<input name="keywords" maxlength="500" placeholder="با ویرگول جدا کن؛ مثلاً یادگیری، آموزش، روان‌شناسی"></label>
+     <label>ایمیل برای پیگیری (اختیاری)<input name="contact_email" type="email" maxlength="254" placeholder="name@example.com"></label>
+     <label class="academic-honeypot" aria-hidden="true">وب‌سایت<input name="website" tabindex="-1" autocomplete="off"></label>
+     <button class="btn btn-dark" type="submit">ثبت برای بررسی و انتشار <b>←</b></button>
+     <p id="academicSubmissionMessage" class="academic-form-message" role="status" aria-live="polite"></p>
+     <small class="academic-form-note">اثر پس از بررسی مدیر دانش‌باکس منتشر می‌شود. اطلاعات تماس در فهرست عمومی نمایش داده نمی‌شود.</small>
+    </form>
+   </div>
+  </div>
+ </div>
+</section>
+\n<section class="section advertising-section" id="advertise">
  <div class="container">
   <div class="section-head">
    <div><div class="eyebrow dark">DANESHBOX ADVERTISING</div><h2>جای برند شما، <em>در مسیر دانش</em></h2>
