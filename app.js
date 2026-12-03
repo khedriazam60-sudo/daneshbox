@@ -4,6 +4,16 @@ const categoryFilter = document.getElementById('categoryFilter');
 const emptyState = document.getElementById('emptyState');
 const menu = document.querySelector('.nav nav');
 let selectedField = 'all';
+const CART_KEY='daneshbox_cart_v1';
+let cart=(()=>{try{const v=JSON.parse(localStorage.getItem(CART_KEY)||'[]');return Array.isArray(v)?v:[]}catch{return[]}})();
+function saveCart(){localStorage.setItem(CART_KEY,JSON.stringify(cart));renderCart()}
+function renderCart(){const count=document.getElementById('dbxCartCount'),list=document.getElementById('dbxCartItems'),total=document.getElementById('dbxCartTotal');if(!count||!list||!total)return;count.textContent=String(cart.reduce((n,x)=>n+x.quantity,0));list.innerHTML=cart.length?cart.map(x=>'<div class="dbx-cart-item"><div><b>'+escapeHTML(x.title)+'</b><small>'+money(x.price)+' × '+x.quantity+'</small></div><div class="dbx-cart-actions"><button type="button" data-dec="'+escapeHTML(x.id)+'">−</button><button type="button" data-inc="'+escapeHTML(x.id)+'">+</button><button type="button" data-remove="'+escapeHTML(x.id)+'">حذف</button></div></div>').join(''):'<p class="dbx-cart-empty">سبد خرید شما خالی است.</p>';total.textContent=money(cart.reduce((n,x)=>n+x.price*x.quantity,0));list.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>changeCart(b.dataset.inc,1));list.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>changeCart(b.dataset.dec,-1));list.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart=cart.filter(x=>x.id!==b.dataset.remove);saveCart()})}
+function changeCart(id,d){const x=cart.find(y=>y.id===id);if(!x)return;x.quantity+=d;if(x.quantity<1)cart=cart.filter(y=>y.id!==id);saveCart()}
+function addToCart(p){const x=cart.find(y=>y.id===p.id);if(x)x.quantity++;else cart.push({...p,quantity:1});saveCart();document.getElementById('dbxCartDialog')?.showModal()}
+document.getElementById('dbxCartButton')?.addEventListener('click',()=>document.getElementById('dbxCartDialog')?.showModal());
+document.getElementById('dbxCartClose')?.addEventListener('click',()=>document.getElementById('dbxCartDialog')?.close());
+document.getElementById('dbxCartContinue')?.addEventListener('click',()=>document.getElementById('dbxCartDialog')?.close());
+renderCart();
 
 function filterProducts() {
   products = Array.from(document.querySelectorAll('.product-card'));
@@ -110,9 +120,10 @@ async function loadPublicCatalog() {
         const price = Number(p.price) > 0 ? money(p.price) : 'برای اطلاع از قیمت تماس بگیرید';
         const oldPrice = Number(p.compare_at_price) > Number(p.price) ? '<del>' + money(p.compare_at_price) + '</del>' : '';
         return '<article class="product-card" data-category="' + escapeHTML(cat?.slug || '') + '" data-field="all" data-search="' + escapeHTML([p.title,p.description,p.field_of_study,cat?.name].join(' ')) + '">' +
-          image + '<div class="product-info"><span class="tag">' + escapeHTML(cat?.name || 'محصول') + '</span><h3>' + escapeHTML(p.title) + '</h3><p>' + escapeHTML(p.description || p.field_of_study || 'محصول آموزشی و دانشگاهی') + '</p><div class="product-bottom"><b>' + price + oldPrice + '</b><a href="#custom">ثبت سفارش ↗</a></div></div></article>';
+          image + '<div class="product-info"><span class="tag">' + escapeHTML(cat?.name || 'محصول') + '</span><h3>' + escapeHTML(p.title) + '</h3><p>' + escapeHTML(p.description || p.field_of_study || 'محصول آموزشی و دانشگاهی') + '</p><div class="product-bottom"><b>' + price + oldPrice + '</b><button class="dbx-add-cart" type="button" data-add-cart="' + escapeHTML(p.id) + '">افزودن به سبد</button></div></div></article>';
       }).join('');
       grid.insertAdjacentHTML('afterbegin', cards);
+      grid.querySelectorAll('[data-add-cart]').forEach(b=>b.addEventListener('click',()=>{const p=liveProducts.find(x=>x.id===b.dataset.addCart);if(!p)return;if(Number(p.price)<=0){alert('ابتدا قیمت این محصول را در پنل مدیریت تعیین کنید.');return;}addToCart({id:p.id,title:p.title,price:Number(p.price)});}));
     }
     filterProducts();
   } catch (error) {
