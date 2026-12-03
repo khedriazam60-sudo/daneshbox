@@ -3,7 +3,7 @@
   const SUPABASE_KEY = 'sb_publishable_zNm0NqloNGzdojnqcJJT6A_EkJ7wW2D';
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let db, products = [], cats = [], orders = [];
+  let db, products = [], cats = [], orders = [], academicSubmissions = [];
   let authUser = null;
 
   function addStyles() {
@@ -67,14 +67,14 @@
     ]);
     const err=[cr.error,pr.error,or.error].find(Boolean);
     if(err){alert('خطا در دریافت اطلاعات از دیتابیس: '+err.message);return;}
-    cats=cr.data||[];products=(pr.data||[]).map(productFromDb);orders=(or.data||[]).map(orderFromDb);
+    cats=cr.data||[];products=(pr.data||[]).map(productFromDb);orders=(or.data||[]).map(orderFromDb);academicSubmissions=ar.data||[];
     render();
     const env=document.querySelector('.env');if(env){env.textContent='● متصل به دیتابیس';env.classList.add('connected');}
     const side=document.querySelector('.sidefoot');if(side)side.innerHTML='<b>اتصال امن برقرار است</b><p>اطلاعات از پایگاه داده DANESHBOX دریافت می‌شود.</p><a href="index.html">← بازگشت به فروشگاه</a>';
   }
 
   function toast(s){const t=$('toast');if(t){t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}else alert(s)}
-  function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('title').textContent=({overview:'نمای کلی',products:'محصولات',categories:'دسته‌بندی‌ها',orders:'سفارش‌ها'})[v];$('sidebar').classList.remove('open');render()}
+  function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('title').textContent=({overview:'نمای کلی',products:'محصولات',categories:'دسته‌بندی‌ها',orders:'سفارش‌ها',academic:'بانک مقالات و پایان‌نامه‌ها'})[v];$('sidebar').classList.remove('open');render()}
   function pill(s){return `<span class="pill ${s==='فعال'||s==='تکمیل‌شده'?'ok':s==='ناموجود'||s==='لغوشده'?'no':''}">${esc(s||'جدید')}</span>`}
 
   function render(){
@@ -86,6 +86,13 @@
     const ps=products.filter(p=>(p.name+' '+p.field).toLocaleLowerCase('fa').includes(term)&&(cat==='all'||p.category_id===cat));
     $('pTable').innerHTML=ps.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.category)}</td><td>${esc(p.field)}</td><td>${p.price?Number(p.price).toLocaleString('fa-IR')+' تومان':'تعیین نشده'}</td><td>${pill(p.status)}</td><td><button class="action" data-edit="${esc(p.id)}">ویرایش</button><button class="delete" data-del="${esc(p.id)}">حذف</button></td></tr>`).join('');$('pEmpty').hidden=ps.length>0;
     $('catList').innerHTML=cats.map(c=>`<div class="category"><span>${esc(c.name)}</span><button data-catdel="${esc(c.id)}">حذف</button></div>`).join('');
+    const academicTerm=($('academicAdminSearch')?.value||'').toLocaleLowerCase('fa'),academicStatus=$('academicAdminStatus')?.value||'all';
+    const academicRows=academicSubmissions.filter(x=>(academicStatus==='all'||x.status===academicStatus)&&[x.title,x.author_name,x.field_of_study,x.keywords].join(' ').toLocaleLowerCase('fa').includes(academicTerm));
+    const academicLabels={thesis:'پایان‌نامه',article:'مقاله',project:'پروژه'},academicStatusLabels={pending:'در انتظار بررسی',approved:'منتشرشده',rejected:'ردشده'};
+    $('academicAdminTable').innerHTML=academicRows.map(x=>'<tr><td>'+esc(academicLabels[x.submission_type]||x.submission_type)+'</td><td><b>'+esc(x.title)+'</b><details><summary>مشاهده چکیده</summary><p style="white-space:pre-wrap;max-width:480px;line-height:2">'+esc(x.abstract)+'</p><p>کلیدواژه‌ها: '+esc(x.keywords||'—')+'</p><p>ایمیل: '+esc(x.contact_email||'—')+'</p></details></td><td>'+esc(x.author_name)+'</td><td>'+esc(x.field_of_study)+'</td><td>'+new Date(x.created_at).toLocaleDateString('fa-IR')+'</td><td>'+pill(academicStatusLabels[x.status]||x.status)+'</td><td><button class="action" data-academic-status="approved" data-academic-id="'+esc(x.id)+'">انتشار</button><button class="delete" data-academic-status="rejected" data-academic-id="'+esc(x.id)+'">رد</button></td></tr>').join('');
+    $('academicAdminEmpty').hidden=academicRows.length>0;
+    $('academicBadge').textContent=academicSubmissions.filter(x=>x.status==='pending').length;
+
     const ot=$('oSearch').value.toLocaleLowerCase('fa'),st=$('oStatus').value,pst=$('oPayment').value;
     const os=orders.filter(o=>(o.name+' '+o.contact+' '+o.email+' '+o.order_number).toLocaleLowerCase('fa').includes(ot)&&(st==='all'||o.status===st)&&(pst==='all'||o.payment_status===pst));
     const paymentLabels={pending:'در انتظار پرداخت',paid:'پرداخت‌شده',failed:'ناموفق',refunded:'بازپرداخت‌شده'};
@@ -141,6 +148,18 @@
     $('pTable').onclick=async e=>{const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-del]');if(edit)openProduct(products.find(p=>p.id===edit.dataset.edit));if(del&&confirm('محصول حذف شود؟')){const {error}=await db.from('products').delete().eq('id',del.dataset.del);if(error)toast(error.message);else{await loadAll();toast('محصول حذف شد.')}}};
     $('catForm').onsubmit=async e=>{e.preventDefault();const name=e.target.elements.name.value.trim();if(!name)return;const {error}=await db.from('categories').insert({name,slug:slugify(name),sort_order:cats.length,is_active:true});if(error){toast('دسته‌بندی ذخیره نشد: '+error.message);return;}e.target.reset();await loadAll();toast('دسته‌بندی اضافه شد.')};
     $('catList').onclick=async e=>{const b=e.target.closest('[data-catdel]');if(!b)return;if(!confirm('دسته‌بندی حذف شود؟'))return;const {error}=await db.from('categories').delete().eq('id',b.dataset.catdel);if(error)toast(error.message);else{await loadAll();toast('دسته‌بندی حذف شد.')}};
+
+    $('academicAdminTable').onclick=async e=>{
+      const b=e.target.closest('[data-academic-status]');if(!b)return;
+      const next=b.dataset.academicStatus;
+      if(next==='rejected'&&!confirm('این اثر رد شود؟'))return;
+      b.disabled=true;
+      const {error}=await db.from('academic_submissions').update({status:next,updated_at:new Date().toISOString()}).eq('id',b.dataset.academicId);
+      if(error){toast('به‌روزرسانی انجام نشد: '+error.message);b.disabled=false;return;}
+      await loadAll();toast(next==='approved'?'اثر در بانک عمومی منتشر شد.':'اثر رد شد.');
+    };
+    ['academicAdminSearch','academicAdminStatus'].forEach(id=>$(id)?.addEventListener('input',render));
+    $('refreshAcademic')?.addEventListener('click',async()=>{await loadAll();toast('فهرست آثار علمی بروزرسانی شد.');});
     $('oTable').onchange=async e=>{const s=e.target.closest('[data-status]');if(!s)return;const status=({'جدید':'new','در حال بررسی':'processing','تکمیل‌شده':'completed','لغوشده':'cancelled'})[s.value];const {error}=await db.from('orders').update({order_status:status}).eq('id',s.dataset.status);if(error)toast(error.message);else{await loadAll();toast('وضعیت سفارش به‌روزرسانی شد.')}};
     $('oTable').onclick=e=>{const b=e.target.closest('[data-detail]');if(!b)return;const o=orders.find(x=>x.id===b.dataset.detail);if(!o)return;const paymentLabels={pending:'در انتظار پرداخت',paid:'پرداخت‌شده',failed:'پرداخت ناموفق',refunded:'بازپرداخت‌شده'};const itemRows=o.items.map(item=>`<tr><td>${esc(item.title||item.name||'محصول')}</td><td>${Number(item.quantity||0).toLocaleString('fa-IR')}</td><td>${Number(item.unit_price||0).toLocaleString('fa-IR')} تومان</td></tr>`).join('');$('detail').innerHTML=`<div class="order-detail-grid"><p><b>شماره سفارش:</b> ${esc(o.order_number||'—')}</p><p><b>مشتری:</b> ${esc(o.name)}</p><p><b>ایمیل:</b> ${esc(o.email||'—')}</p><p><b>تلفن:</b> ${esc(o.phone||'—')}</p><p><b>تاریخ:</b> ${esc(new Date(o.createdAt).toLocaleString('fa-IR'))}</p><p><b>مبلغ کل:</b> ${Number(o.total_amount||0).toLocaleString('fa-IR')} تومان</p><p><b>وضعیت پرداخت:</b> ${esc(paymentLabels[o.payment_status]||'نامشخص')}</p><p><b>وضعیت سفارش:</b> ${esc(o.status)}</p></div><h3>اقلام سفارش</h3><div class="tablewrap"><table><thead><tr><th>محصول</th><th>تعداد</th><th>قیمت واحد</th></tr></thead><tbody>${itemRows||'<tr><td colspan="3">جزئیاتی ثبت نشده است.</td></tr>'}</tbody></table></div><h3>یادداشت مشتری</h3><p>${esc(o.customer_note||'یادداشتی ثبت نشده است.')}</p><p class="hint">وضعیت پرداخت فقط پس از تأیید سمت سرور توسط درگاه قابل تغییر است.</p>`;$('detailModal').showModal()};
     const clearButton=$('clear');if(clearButton)clearButton.onclick=()=>toast('برای حفظ سوابق، حذف گروهی سفارش‌ها از این پنل غیرفعال است.');
