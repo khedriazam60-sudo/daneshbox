@@ -243,3 +243,42 @@ window.filterProducts = filterProducts;
   url.searchParams.delete("order");
   window.history.replaceState({}, "", url.pathname + url.search + url.hash);
 })();
+
+
+/* Public academic library and contribution form */
+(async function initAcademicLibrary(){
+ const list=document.getElementById('academicWorksList');
+ const form=document.getElementById('academicSubmissionForm');
+ if(!list||!form||!window.supabase?.createClient)return;
+ const client=window.supabase.createClient(DB_URL,DB_KEY);
+ const labels={thesis:'پایان‌نامه',article:'مقاله',project:'پروژه'};
+ let works=[];
+ const render=()=>{
+  const q=(document.getElementById('academicSearch')?.value||'').trim().toLocaleLowerCase('fa');
+  const type=document.getElementById('academicTypeFilter')?.value||'all';
+  const filtered=works.filter(w=>(type==='all'||w.submission_type===type)&&[w.title,w.field_of_study,w.keywords,w.abstract].join(' ').toLocaleLowerCase('fa').includes(q));
+  list.innerHTML=filtered.length?filtered.map(w=>'<article class="academic-work-card"><div class="academic-work-meta"><span>'+escapeHTML(labels[w.submission_type]||'اثر علمی')+'</span><small>'+escapeHTML(w.field_of_study||'')+'</small></div><h3>'+escapeHTML(w.title)+'</h3><p>'+escapeHTML(w.abstract)+'</p><div class="academic-work-foot"><span>نویسنده: '+escapeHTML(w.author_name)+'</span>'+(w.degree_level?'<span>'+escapeHTML(w.degree_level)+'</span>':'')+'</div>'+(w.keywords?'<div class="academic-keywords">'+escapeHTML(w.keywords)+'</div>':'')+'</article>').join(''):'<div class="academic-empty">اثری با این عبارت پیدا نشد.</div>';
+ };
+ try{
+  const {data,error}=await client.from('academic_submissions').select('id,submission_type,title,author_name,field_of_study,degree_level,abstract,keywords,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  works=data||[];
+  render();
+ }catch(e){list.innerHTML='<div class="academic-empty">دریافت فهرست آثار در حال حاضر ممکن نیست.</div>';console.warn('academic library:',e.message);}
+ document.getElementById('academicSearch')?.addEventListener('input',render);
+ document.getElementById('academicTypeFilter')?.addEventListener('change',render);
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();if(!form.reportValidity())return;
+  const btn=form.querySelector('button[type="submit"]'),msg=document.getElementById('academicSubmissionMessage');
+  const payload=Object.fromEntries(new FormData(form).entries());
+  btn.disabled=true;btn.textContent='در حال ثبت...';msg.textContent='';
+  try{
+   const response=await fetch('https://xurcbsfxtzlzqgwwglkc.supabase.co/functions/v1/submit-academic-work',{method:'POST',headers:{'Content-Type':'application/json','apikey':DB_KEY},body:JSON.stringify(payload)});
+   const result=await response.json();
+   if(!response.ok)throw new Error(result.error||'ثبت اثر انجام نشد.');
+   msg.textContent='اثر شما با موفقیت برای بررسی ثبت شد. پس از تأیید مدیر در بانک آثار نمایش داده می‌شود.';
+   msg.className='academic-form-message success';form.reset();
+  }catch(err){msg.textContent=err.message||'خطا در ثبت اثر. دوباره تلاش کنید.';msg.className='academic-form-message error';}
+  finally{btn.disabled=false;btn.innerHTML='ثبت برای بررسی و انتشار <b>←</b>';}
+ });
+})();
