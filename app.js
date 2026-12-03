@@ -13,7 +13,6 @@ function addToCart(p){const x=cart.find(y=>y.id===p.id);if(x)x.quantity++;else c
 document.getElementById('dbxCartButton')?.addEventListener('click',()=>document.getElementById('dbxCartDialog')?.showModal());
 document.getElementById('dbxCartClose')?.addEventListener('click',()=>document.getElementById('dbxCartDialog')?.close());
 document.getElementById('dbxCartContinue')?.addEventListener('click',()=>document.getElementById('dbxCartDialog')?.close());
-renderCart();
 
 function filterProducts() {
   products = Array.from(document.querySelectorAll('.product-card'));
@@ -93,6 +92,7 @@ const DB_URL = 'https://xurcbsfxtzlzqgwwglkc.supabase.co';
 const DB_KEY = 'sb_publishable_zNm0NqloNGzdojnqcJJT6A_EkJ7wW2D';
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = value => new Intl.NumberFormat('fa-IR').format(Number(value || 0)) + ' تومان';
+renderCart();
 
 async function loadPublicCatalog() {
   try {
