@@ -19,3 +19,14 @@ Site URL و Redirect URL باید با نشانی زیر هم‌خوان باش�
 https://khedriazam60-sudo.github.io/daneshbox/
 
 این فایل‌ها فقط در مخزن GitHub ذخیره می‌شوند؛ برای فعال‌شدن ارسال ایمیل، لازم است متن‌ها در بخش Email Templates داشبورد Supabase نیز ذخیره شوند.
+
+
+قالب‌های تکمیلی:
+- magic-link.html → Authentication → Email Templates → Magic Link
+  Subject: «ورود امن به حساب دانش‌باکس | DANESHBOX»
+- email-change.html → Authentication → Email Templates → Change Email Address
+  Subject: «تأیید تغییر ایمیل حساب دانش‌باکس | DANESHBOX»
+- invite.html → Authentication → Email Templates → Invite User
+  Subject: «دعوت به دانش‌باکس | DANESHBOX»
+
+برای هر قالب، متن HTML متناظر را در بخش Body قرار دهید و ذخیره کنید.
