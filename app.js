@@ -77,10 +77,10 @@ function openProductDetails(product) {
   if (!dialog || !panel || !product) return;
   const category = Array.isArray(product.categories) ? product.categories[0] : product.categories;
   panel.replaceChildren();
-  if (product.file_path) {
+  if (product.file_path || product.external_file_url) {
     const fileCard = document.createElement('div');
     fileCard.className = 'dbx-file-product-visual';
-    const ext = (product.file_path.split('.').pop() || 'FILE').toUpperCase();
+    const ext = product.file_path ? (product.file_path.split('.').pop() || 'FILE').toUpperCase() : 'LINK';
     fileCard.innerHTML = '<span class="dbx-file-icon">↓</span><strong>فایل دیجیتال پیوست‌شده</strong><small>' + escapeHTML(ext) + ' · فایل آماده فروش</small>';
     panel.append(fileCard);
   } else if (product.cover_image_url) {
@@ -200,7 +200,7 @@ async function loadPublicCatalog() {
     const client = window.supabase.createClient(DB_URL, DB_KEY);
     const [categoryResult, productResult] = await Promise.all([
       client.from('categories').select('id,name,slug,sort_order').eq('is_active', true).order('sort_order'),
-      client.from('products').select('id,title,description,field_of_study,price,compare_at_price,cover_image_url,product_type,file_path,file_storage,categories(name,slug)').eq('is_published', true).order('created_at', {ascending:false})
+      client.from('products').select('id,title,description,field_of_study,price,compare_at_price,cover_image_url,product_type,file_path,file_storage,external_file_url,categories(name,slug)').eq('is_published', true).order('created_at', {ascending:false})
     ]);
     if (categoryResult.error) throw categoryResult.error;
     if (productResult.error) throw productResult.error;
@@ -214,8 +214,9 @@ async function loadPublicCatalog() {
       grid.innerHTML = '';
       const cards = liveProducts.map(p => {
         const cat = Array.isArray(p.categories) ? p.categories[0] : p.categories;
-        const ext = p.file_path ? (p.file_path.split('.').pop() || 'FILE').toUpperCase() : '';
-        const image = p.file_path
+        const attachedFile = Boolean(p.file_path || p.external_file_url);
+        const ext = p.file_path ? (p.file_path.split('.').pop() || 'FILE').toUpperCase() : 'LINK';
+        const image = attachedFile
           ? '<div class="dbx-file-product-cover"><span class="dbx-file-icon">↓</span><strong>فایل قابل خرید</strong><small>' + escapeHTML(ext) + ' · فایل دیجیتال</small></div>'
           : p.cover_image_url
             ? '<img src="' + escapeHTML(p.cover_image_url) + '" alt="' + escapeHTML(p.title) + '" loading="lazy">'
