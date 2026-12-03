@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script defer src="app.js"></script>
+  <script defer src="advertiser.js"></script>
 </head>
 <body>
 <header class="site-header">
@@ -123,7 +124,43 @@
    <article class="ad-option"><div class="ad-option-top"><span>AD SPACE · 03</span><b>02</b></div><div class="ad-option-icon">▤</div><h3>تبلیغ مرتبط با دسته‌بندی</h3><p>نمایش آگهی مرتبط با رشته‌ها، محصولات و مخاطبان هدف.</p><a href="#custom">درخواست تبلیغ <b>←</b></a></article>
    <article class="ad-option"><div class="ad-option-top"><span>AD SPACE · 04</span><b>03</b></div><div class="ad-option-icon">✦</div><h3>معرفی ویژه و حمایت مالی</h3><p>معرفی حامیان رویدادها، همایش‌ها و برنامه‌های علمی.</p><a href="#custom">درخواست تبلیغ <b>←</b></a></article>
   </div>
-  <p class="ad-disclaimer">جایگاه‌های بالا فعلاً نمونه نمایشی هستند؛ نمایش آگهی واقعی پس از توافق و بارگذاری محتوای تبلیغ‌دهنده انجام می‌شود.</p>
+
+  <div class="advertiser-form-wrap">
+   <div class="advertiser-form-intro">
+    <span class="ad-kicker">BECOME A PARTNER</span>
+    <h3>درخواست همکاری تبلیغاتی</h3>
+    <p>اطلاعات کسب‌وکار و کمپین خود را ارسال کنید. پس از بررسی، برای هماهنگی جایگاه و تعرفه با شما تماس می‌گیریم.</p>
+    <ul><li>ثبت درخواست بدون پرداخت آنلاین</li><li>بررسی و تأیید توسط مدیریت</li><li>هماهنگی تعرفه پیش از انتشار</li></ul>
+   </div>
+   <form id="advertiserRequestForm" class="advertiser-form">
+    <div class="form-row">
+     <label>نام و نام خانوادگی *<input name="contact_name" required maxlength="120" placeholder="نام مسئول تبلیغات"></label>
+     <label>نام برند یا مجموعه *<input name="business_name" required maxlength="160" placeholder="نام کسب‌وکار"></label>
+    </div>
+    <div class="form-row">
+     <label>ایمیل *<input name="email" type="email" required maxlength="254" placeholder="name@example.com"></label>
+     <label>شماره تماس<input name="phone" type="tel" maxlength="40" placeholder="شماره تماس"></label>
+    </div>
+    <label>جایگاه موردنظر *
+     <select name="placement" required>
+      <option value="">انتخاب جایگاه</option>
+      <option value="homepage_banner">بنر اصلی صفحه نخست</option>
+      <option value="category">تبلیغ در دسته‌بندی مرتبط</option>
+      <option value="sponsor">حمایت مالی و معرفی ویژه</option>
+     </select>
+    </label>
+    <label>عنوان کمپین یا تبلیغ *<input name="campaign_title" required maxlength="160" placeholder="مثلاً معرفی دوره آموزشی"></label>
+    <label>توضیحات تبلیغ *<textarea name="campaign_description" required maxlength="3000" rows="4" placeholder="محصول یا خدمت، مخاطب هدف و توضیحات کمپین..."></textarea></label>
+    <label>لینک مقصد (اختیاری)<input name="destination_url" type="url" placeholder="https://example.com"></label>
+    <label>بودجه یا توضیحات مالی (اختیاری)<input name="budget_note" maxlength="300" placeholder="در صورت تمایل، بودجه پیشنهادی را بنویسید"></label>
+    <label class="ad-honeypot" aria-hidden="true">وب‌سایت<input name="website" tabindex="-1" autocomplete="off"></label>
+    <button class="btn btn-dark" type="submit">ارسال درخواست تبلیغات <b>←</b></button>
+    <div class="form-message" id="advertiserFormMessage" role="status" aria-live="polite"></div>
+    <small class="form-note">ارسال درخواست به معنی تأیید آگهی یا رزرو قطعی جایگاه نیست. انتشار پس از بررسی و توافق انجام می‌شود.</small>
+   </form>
+  </div>
+
+  <p class="ad-disclaimer">جایگاه‌ها پس از بررسی و توافق با تبلیغ‌دهنده فعال می‌شوند.</p>
  </div>
 </section>
 
