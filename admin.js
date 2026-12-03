@@ -56,7 +56,7 @@
   }
 
   const slugify = (s) => String(s||'item').trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')+'-'+Math.random().toString(36).slice(2,7);
-  const productFromDb = p => ({id:p.id,name:p.title,category_id:p.category_id,category:cats.find(c=>c.id===p.category_id)?.name||'بدون دسته',field:p.field_of_study||'',price:p.price??'',status:p.is_published?'فعال':'پیش‌نویس',description:p.description||'',product_type:p.product_type||'digital',cover_image_url:p.cover_image_url||'',compare_at_price:p.compare_at_price??''});
+  const productFromDb = p => ({id:p.id,name:p.title,category_id:p.category_id,category:cats.find(c=>c.id===p.category_id)?.name||'بدون دسته',field:p.field_of_study||'',price:p.price??'',status:p.is_published?'فعال':'پیش‌نویس',description:p.description||'',product_type:p.product_type||'digital',cover_image_url:p.cover_image_url||'',compare_at_price:p.compare_at_price??'',file_path:p.file_path||''});
   const orderFromDb = o => ({id:o.id,name:o.customer_name,contact:o.customer_phone||o.customer_email||'',service:(Array.isArray(o.items)?o.items:[]).map(x=>x.title||x.name||'').join('، ')||'سفارش ثبت‌شده',createdAt:o.created_at,status:({new:'جدید',processing:'در حال بررسی',completed:'تکمیل‌شده',cancelled:'لغوشده'})[o.order_status]||'جدید',payment_status:o.payment_status,total_amount:o.total_amount,customer_note:o.customer_note,items:o.items});
 
   async function loadAll(){
@@ -91,7 +91,7 @@
     $('oTable').innerHTML=os.map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.contact)}</td><td>${esc(o.service)}</td><td>${new Date(o.createdAt).toLocaleDateString('fa-IR')}</td><td><select data-status="${esc(o.id)}">${['جدید','در حال بررسی','تکمیل‌شده','لغوشده'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></td><td><button class="action" data-detail="${esc(o.id)}">مشاهده</button></td></tr>`).join('');$('oEmpty').hidden=os.length>0;
   }
 
-  function openProduct(p){const f=$('productForm');f.reset();f.elements.id.value=p?.id||'';f.elements.name.value=p?.name||'';f.elements.category.value=p?.category_id||cats[0]?.id||'';f.elements.field.value=p?.field||'';f.elements.price.value=p?.price||'';f.elements.status.value=p?.status||'پیش‌نویس';f.elements.description.value=p?.description||'';f.elements.product_type.value=p?.product_type||'digital';f.elements.cover_image_url.value=p?.cover_image_url||'';f.elements.compare_at_price.value=p?.compare_at_price||'';$('modalTitle').textContent=p?'ویرایش محصول':'افزودن محصول';$('productModal').showModal()}
+  function openProduct(p){const f=$('productForm');f.reset();f.elements.id.value=p?.id||'';f.elements.name.value=p?.name||'';f.elements.category.value=p?.category_id||cats[0]?.id||'';f.elements.field.value=p?.field||'';f.elements.price.value=p?.price||'';f.elements.status.value=p?.status||'پیش‌نویس';f.elements.description.value=p?.description||'';f.elements.product_type.value=p?.product_type||'digital';f.elements.cover_image_url.value=p?.cover_image_url||'';f.elements.compare_at_price.value=p?.compare_at_price||'';$('fileStatus').textContent=p?.file_path?'فایل فعلی ثبت شده است. برای جایگزینی، فایل جدید انتخاب کن.':'فایلی بارگذاری نشده است.';$('modalTitle').textContent=p?'ویرایش محصول':'افزودن محصول';$('productModal').showModal()}
 
   async function bind(){
     document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>go(b.dataset.view));
@@ -101,10 +101,28 @@
     $('add').onclick=()=>openProduct();
     $('productForm').onsubmit=async e=>{
       e.preventDefault();const f=e.target;
-      const row={title:f.elements.name.value.trim(),slug:slugify(f.elements.name.value),category_id:f.elements.category.value||null,field_of_study:f.elements.field.value.trim(),price:Number(f.elements.price.value||0),compare_at_price:f.elements.compare_at_price.value?Number(f.elements.compare_at_price.value):null,description:f.elements.description.value.trim(),product_type:f.elements.product_type.value||'digital',cover_image_url:f.elements.cover_image_url.value.trim()||null,is_published:f.elements.status.value==='فعال'};
-      const id=f.elements.id.value;const q=id?db.from('products').update(row).eq('id',id):db.from('products').insert(row);
-      const {error}=await q;if(error){toast('ذخیره نشد: '+error.message);return;}
-      $('productModal').close();await loadAll();toast('محصول در دیتابیس ذخیره شد.');
+      const saveButton=f.querySelector('button.gold');saveButton.disabled=true;saveButton.textContent='در حال ذخیره...';
+      try{
+        const id=f.elements.id.value;
+        const current=products.find(p=>p.id===id);
+        const row={title:f.elements.name.value.trim(),slug:id?(current?.slug||slugify(f.elements.name.value)):slugify(f.elements.name.value),category_id:f.elements.category.value||null,field_of_study:f.elements.field.value.trim(),price:Number(f.elements.price.value||0),compare_at_price:f.elements.compare_at_price.value?Number(f.elements.compare_at_price.value):null,description:f.elements.description.value.trim(),product_type:f.elements.product_type.value||'digital',cover_image_url:f.elements.cover_image_url.value.trim()||null,is_published:f.elements.status.value==='فعال'};
+        const file=f.elements.product_file.files?.[0];
+        if(file){
+          const allowed=['application/pdf','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/zip','application/x-zip-compressed'];
+          const ext=file.name.split('.').pop().toLowerCase();
+          if(!['pdf','ppt','pptx','doc','docx','zip'].includes(ext))throw new Error('فرمت فایل مجاز نیست.');
+          if(file.size>50*1024*1024)throw new Error('حداکثر حجم فایل ۵۰ مگابایت است.');
+          const safeName=file.name.replace(/[^\p{L}\p{N}._-]+/gu,'-').slice(-100);
+          const path=(id||crypto.randomUUID())+'/'+Date.now()+'-'+safeName;
+          const {error:uploadError}=await db.storage.from('product-files').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});
+          if(uploadError)throw uploadError;
+          row.file_path=path;
+        }
+        const q=id?db.from('products').update(row).eq('id',id):db.from('products').insert(row);
+        const {error}=await q;if(error)throw error;
+        $('productModal').close();await loadAll();toast('محصول و اطلاعات فایل ذخیره شد.');
+      }catch(error){toast('ذخیره انجام نشد: '+(error.message||'خطای نامشخص'));}
+      finally{saveButton.disabled=false;saveButton.textContent='ذخیره محصول';}
     };
     $('pTable').onclick=async e=>{const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-del]');if(edit)openProduct(products.find(p=>p.id===edit.dataset.edit));if(del&&confirm('محصول حذف شود؟')){const {error}=await db.from('products').delete().eq('id',del.dataset.del);if(error)toast(error.message);else{await loadAll();toast('محصول حذف شد.')}}};
     $('catForm').onsubmit=async e=>{e.preventDefault();const name=e.target.elements.name.value.trim();if(!name)return;const {error}=await db.from('categories').insert({name,slug:slugify(name),sort_order:cats.length,is_active:true});if(error){toast('دسته‌بندی ذخیره نشد: '+error.message);return;}e.target.reset();await loadAll();toast('دسته‌بندی اضافه شد.')};
