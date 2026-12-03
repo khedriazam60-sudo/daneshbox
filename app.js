@@ -30,39 +30,51 @@ document.querySelectorAll('.field-card[data-field]').forEach((link) => {
     filterProducts();
   });
 });
-
-document.querySelectorAll('.nav nav a').forEach((link) => {
-  link.addEventListener('click', () => menu.classList.remove('open'));
-});
+document.querySelectorAll('.nav nav a').forEach((link) => link.addEventListener('click', () => menu.classList.remove('open')));
 document.getElementById('menuToggle').addEventListener('click', () => {
   const isOpen = menu.classList.toggle('open');
   document.getElementById('menuToggle').setAttribute('aria-expanded', String(isOpen));
 });
 
-function downloadOrder(formData, attachmentName) {
-  const order = Object.fromEntries(formData.entries());
-  delete order.attachment;
-  order.attachmentName = attachmentName || '';
-  order.createdAt = new Date().toISOString();
-  order.notice = 'نسخه آزمایشی: این درخواست به سرور ارسال نشده است.';
-  const blob = new Blob([JSON.stringify(order, null, 2)], { type: 'application/json;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = 'daneshbox-order.json';
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  URL.revokeObjectURL(url);
+const ORDER_ENDPOINT = 'https://xurcbsfxtzlzqgwwglkc.supabase.co/functions/v1/submit-order';
+const form = document.getElementById('customOrderForm');
+const submitButton = form.querySelector('button[type="submit"]');
+const message = document.getElementById('formMessage');
+
+// Until private file storage is configured, do not imply that attachments are uploaded.
+const uploadLabel = form.querySelector('.upload-label');
+if (uploadLabel) {
+  uploadLabel.innerHTML = 'بارگذاری فایل در مرحله بعد فعال می‌شود؛ فعلاً مشخصات و شرح درخواست ثبت می‌شود.';
+  uploadLabel.classList.remove('upload-label');
 }
-document.getElementById('customOrderForm').addEventListener('submit', (event) => {
+const note = form.querySelector('.form-note');
+if (note) note.textContent = 'درخواست شما در پایگاه داده ثبت می‌شود و در پنل مدیریت قابل مشاهده خواهد بود.';
+
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const form = event.currentTarget;
   if (!form.reportValidity()) return;
-  const file = document.getElementById('attachment').files[0];
-  downloadOrder(new FormData(form), file ? file.name : '');
-  document.getElementById('formMessage').textContent = 'فایل درخواست آماده شد؛ این نسخه هنوز درخواست را برای ما ارسال نمی‌کند.';
-  form.reset();
+  const payload = Object.fromEntries(new FormData(form).entries());
+  delete payload.attachment;
+  submitButton.disabled = true;
+  submitButton.textContent = 'در حال ثبت درخواست...';
+  message.textContent = '';
+  try {
+    const response = await fetch(ORDER_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'ثبت درخواست ناموفق بود.');
+    message.textContent = `درخواست شما با شماره ${result.order_number} ثبت شد. کارشناسان ما آن را بررسی می‌کنند.`;
+    message.style.color = '#18794e';
+    form.reset();
+  } catch (error) {
+    message.textContent = error.message || 'ارتباط با سرور برقرار نشد. لطفاً دوباره تلاش کنید.';
+    message.style.color = '#b42318';
+  } finally {
+    submitButton.disabled = false;
+    submitButton.innerHTML = 'ثبت درخواست <b>←</b>';
+  }
 });
 window.filterProducts = filterProducts;
-window.downloadOrder = downloadOrder;
