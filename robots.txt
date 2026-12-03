@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://khedriazam60-sudo.github.io/daneshbox/sitemap.xml

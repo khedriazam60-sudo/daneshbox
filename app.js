@@ -1,32 +1,42 @@
 const products = Array.from(document.querySelectorAll('.product-card'));
+const searchInput = document.getElementById('searchInput');
+const categoryFilter = document.getElementById('categoryFilter');
+const emptyState = document.getElementById('emptyState');
+const menu = document.querySelector('.nav nav');
+let selectedField = 'all';
 
 function filterProducts() {
-  const term = document.getElementById('searchInput').value.trim().toLocaleLowerCase('fa');
-  const category = document.getElementById('categoryFilter').value;
+  const term = searchInput.value.trim().toLocaleLowerCase('fa');
+  const category = categoryFilter.value;
   let visible = 0;
   products.forEach((card) => {
     const haystack = (card.dataset.search + ' ' + card.innerText).toLocaleLowerCase('fa');
     const matchesText = !term || haystack.includes(term);
     const matchesCategory = category === 'all' || card.dataset.category === category;
-    card.hidden = !(matchesText && matchesCategory);
+    const matchesField = selectedField === 'all' || card.dataset.field === selectedField || card.dataset.field === 'all';
+    card.hidden = !(matchesText && matchesCategory && matchesField);
     if (!card.hidden) visible++;
   });
-  document.getElementById('emptyState').hidden = visible !== 0;
+  emptyState.hidden = visible !== 0;
 }
+searchInput.addEventListener('input', filterProducts);
+categoryFilter.addEventListener('change', filterProducts);
 
-document.getElementById('searchInput').addEventListener('input', filterProducts);
-document.getElementById('categoryFilter').addEventListener('change', filterProducts);
-
-document.querySelectorAll('[data-field]').forEach((link) => {
+document.querySelectorAll('.field-card[data-field]').forEach((link) => {
   link.addEventListener('click', () => {
-    const field = link.dataset.field;
-    products.forEach((card) => {
-      card.hidden = field !== 'all' && card.dataset.field !== field && card.dataset.field !== 'all';
-    });
-    document.getElementById('emptyState').hidden = products.some((card) => !card.hidden);
-    document.getElementById('searchInput').value = '';
-    document.getElementById('categoryFilter').value = 'all';
+    selectedField = link.dataset.field || 'all';
+    searchInput.value = '';
+    categoryFilter.value = 'all';
+    filterProducts();
   });
+});
+
+document.querySelectorAll('.nav nav a').forEach((link) => {
+  link.addEventListener('click', () => menu.classList.remove('open'));
+});
+document.getElementById('menuToggle').addEventListener('click', () => {
+  const isOpen = menu.classList.toggle('open');
+  document.getElementById('menuToggle').setAttribute('aria-expanded', String(isOpen));
 });
 
 function downloadOrder(formData, attachmentName) {
@@ -45,21 +55,14 @@ function downloadOrder(formData, attachmentName) {
   anchor.remove();
   URL.revokeObjectURL(url);
 }
-
 document.getElementById('customOrderForm').addEventListener('submit', (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
   const file = document.getElementById('attachment').files[0];
   downloadOrder(new FormData(form), file ? file.name : '');
-  document.getElementById('formMessage').textContent =
-    'فایل درخواست آماده شد. برای ارسال آن، باید در مرحله بعد سامانه دریافت سفارش متصل شود.';
+  document.getElementById('formMessage').textContent = 'فایل درخواست آماده شد؛ این نسخه هنوز درخواست را برای ما ارسال نمی‌کند.';
   form.reset();
 });
-
-document.getElementById('menuToggle').addEventListener('click', () => {
-  document.querySelector('.nav nav').classList.toggle('open');
-});
-
 window.filterProducts = filterProducts;
 window.downloadOrder = downloadOrder;
