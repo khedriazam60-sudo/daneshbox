@@ -329,3 +329,5 @@ footer{background:#102e4c}
 .academic-list-panel,.academic-submit-panel{border-radius:18px;box-shadow:0 12px 35px #173b680a}
 @media(max-width:850px){.hero-layout{grid-template-columns:1fr;gap:24px}.hero-art.hero-photo{height:340px;order:-1}.hero-copy{text-align:center}.hero-actions,.hero-proof{justify-content:center}}
 @media(max-width:620px){.hero{padding-top:26px}.hero-art.hero-photo{height:265px;border-radius:17px 17px 45px 17px}.hero-photo-caption{right:17px;bottom:18px}.hero-photo-caption strong{font-size:21px}.hero-photo-chip{top:12px;left:12px;font-size:9px}.section{padding-top:52px;padding-bottom:52px}.product-cover.product-photo{height:165px;min-height:165px}.student-grid img{height:165px}}
+
+.academic-source-link{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:9px 13px;border:1px solid rgba(22,112,92,.22);border-radius:9px;color:#146b59;font-weight:700;text-decoration:none;background:rgba(22,112,92,.06)}.academic-source-link:hover{background:rgba(22,112,92,.12);text-decoration:underline}
